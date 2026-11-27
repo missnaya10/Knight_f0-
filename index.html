@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>فعالية مين أكثر — بث مباشر</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background: #06080f;
+    color: #f8fafc;
+    padding: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .board {
+    width: 100%;
+    max-width: 920px;
+    background: #0f1524;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  }
+
+  .header {
+    background: linear-gradient(135deg, #172554 0%, #1e1b4b 55%, #311042 100%);
+    padding: 16px 18px;
+    border-bottom: 2px solid #facc15;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .title-group h1 {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #ffffff;
+  }
+
+  .title-group p {
+    font-size: 0.82rem;
+    color: #fde68a;
+    margin-top: 3px;
+  }
+
+  .badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    background: rgba(6, 10, 20, 0.72);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    color: #fde047;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+
+  .content {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .question-box {
+    background: #162036;
+    border: 1.5px solid rgba(250, 204, 21, 0.4);
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .q-tag {
+    align-self: center;
+    background: #facc15;
+    color: #091122;
+    font-size: 0.76rem;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  .q-text {
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.6;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .picked-banner {
+    display: none;
+    border-radius: 11px;
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    font-weight: 900;
+  }
+
+  .picked-banner.success {
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid rgba(74, 222, 128, 0.55);
+    color: #bbf7d0;
+  }
+
+  .picked-banner.error {
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(248, 113, 113, 0.6);
+    color: #fecaca;
+  }
+
+  .controls-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 8px;
+  }
+
+  .ctrl-btn {
+    padding: 11px 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #1b2742;
+    color: #f8fafc;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+
+  .ctrl-btn:hover {
+    background: #25365c;
+    border-color: #facc15;
+  }
+
+  .ctrl-btn.primary {
+    background: #facc15;
+    color: #081122;
+    border-color: #facc15;
+  }
+
+  .ctrl-btn.primary:hover:not(:disabled) {
+    background: #fde047;
+  }
+
+  .ctrl-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background: #141c2e;
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #94a3b8;
+  }
+
+  .section-title {
+    font-size: 0.95rem;
+    font-weight: 900;
+    color: #fde047;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .people-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 10px;
+  }
+
+  .person-btn {
+    background: #141d31;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 13px;
+    padding: 12px 10px;
+    color: #ffffff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: 0.15s ease;
+  }
+
+  .person-btn:hover {
+    transform: translateY(-2px);
+    border-color: #38bdf8;
+    background: #1b2844;
+  }
+
+  .person-btn.selected {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.16);
+    box-shadow: 0 0 16px rgba(34, 197, 94, 0.25);
+  }
+
+  .person-btn.wrong {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.16);
+  }
+
+  .person-name {
+    font-size: 0.95rem;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .person-score {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #7dd3fc;
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .apology-note {
+    background: rgba(250, 204, 21, 0.08);
+    border: 1px dashed rgba(250, 204, 21, 0.5);
+    border-radius: 13px;
+    padding: 12px 14px;
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #fef08a;
+  }
+
+  .quick-add-box {
+    background: #131b2e;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 640px) {
+    .quick-add-box {
+      grid-template-columns: 1fr;
+    }
+    .q-text {
+      font-size: 1.1rem;
+    }
+  }
+
+  .mini-form {
+    display: flex;
+    gap: 8px;
+  }
+
+  .mini-input {
+    flex: 1;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #090e1a;
+    color: #ffffff;
+    font-size: 0.85rem;
+    outline: none;
+  }
+
+  .mini-input:focus {
+    border-color: #facc15;
+  }
+
+  .mini-btn {
+    padding: 9px 13px;
+    border-radius: 9px;
+    border: none;
+    background: #38bdf8;
+    color: #061324;
+    font-weight: 800;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+
+  .summary-panel {
+    display: none;
+    background: #162138;
+    border: 1.5px solid rgba(250, 204, 21, 0.5);
+    border-radius: 16px;
+    padding: 16px;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .summary-panel h2 {
+    font-size: 1.05rem;
+    color: #fde047;
+  }
+
+  .top-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .top-item {
+    background: #0e1626;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 9px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .top-item span:last-child {
+    color: #facc15;
+    font-weight: 900;
+  }
+</style>
+</head>
+<body>
+
+<div class="board">
+  <div class="header">
+    <div class="title-group">
+      <h1>فعالية مين أكثر</h1>
+      <p>فعالية تفاعلية للبث المباشر</p>
+    </div>
+    <div class="badges">
+      <div class="badge" id="qCounterBadge">السؤال: 1 / 30</div>
+      <div class="badge" id="votesBadge">مجموع الاختيارات: 0</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="question-box">
+      <span class="q-tag" id="qNumberTag">سؤال #1</span>
+      <div class="q-text" id="questionText"></div>
+      <div class="picked-banner" id="pickedBanner"></div>
+    </div>
+
+    <div class="controls-row">
+      <button type="button" class="ctrl-btn primary" id="nextBtn" onclick="nextQuestion()" disabled>السؤال التالي</button>
+      <button type="button" class="ctrl-btn" onclick="randomQuestion()">سؤال عشوائي</button>
+      <button type="button" class="ctrl-btn" onclick="toggleSummary()">ملخص النقاط</button>
+      <button type="button" class="ctrl-btn" onclick="resetScores()">تصفير النقاط</button>
+    </div>
+
+    <div>
+      <div class="section-title">
+        <span>اختر الشخص اللي ينطبق عليه السؤال</span>
+      </div>
+      <div class="people-grid" id="peopleGrid"></div>
+    </div>
+
+    <div class="apology-note">اذا نسيت حدا اعذروني 🫣</div>
+
+    <div class="summary-panel" id="summaryPanel">
+      <h2>ترتيب الأكثر اختيارات في الفعالية</h2>
+      <div class="top-list" id="topList"></div>
+    </div>
+
+    <div class="quick-add-box">
+      <div class="mini-form">
+        <input type="text" id="newPersonInput" class="mini-input" placeholder="إضافة اسم سريع للبث...">
+        <button type="button" class="mini-btn" onclick="addPerson()">إضافة اسم</button>
+      </div>
+      <div class="mini-form">
+        <input type="text" id="newQuestionInput" class="mini-input" placeholder="إضافة سؤال مين أكثر...">
+        <button type="button" class="mini-btn" onclick="addQuestion()">إضافة سؤال</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  "مين اكثر واحد ثقيل دم ؟",
+  "مين اكثر واحد ذباته تضحك ؟",
+  "مين اكثر واحد عفوي ؟",
+  "مين اكثر واحد قليل ادب ؟",
+  "مين اكثر واحد يتأخر عن البثوث ؟",
+  "مين اكثر واحد يسحب عالبثوث ؟",
+  "مين افضل شخص بالبثوث ؟",
+  "مين الملك/ه اللي البث ما يحلى الا بدونه ؟",
+  "مين اكثر شخص يستخدم ايموتات ؟",
+  "مين اكثر شخص مستفز ؟",
+  "مين اكثر شخص رايق ؟",
+  "مين اكثر شخص يسب ؟",
+  "مين اكثر شخص يحب يلعب ؟",
+  "مين اكثر شخص يتابع بثوث ؟",
+  "مين اكثر شخص يطالب بالبثوث ؟",
+  "مين اكثر شخص محترم ؟",
+  "مين اكثر شخص غبي ؟",
+  "مين اكثر شخص فاهي ؟",
+  "مين اكثر شخص حلتيته ؟",
+  "مين اكثر شخص لونه بالشات مستفز ؟",
+  "مين اكثر واحد يحط علامات سؤال ؟",
+  "مين اكثر شخص قلبه طيب؟",
+  "مين اكثر شخص هادي؟",
+  "مين اكثر شخص يحب الاغاني ؟",
+  "مين اكثر شخص يحب الروليت ؟",
+  "مين اكثر شخص يحب جولة ؟",
+  "مين الشخص اللي لو ما جا البثوث تفقدونه ؟",
+  "مين الشخص اللي لو جا البثوث تقولون ليته ما جا؟",
+  "مين اكثر شخص عشوائي ؟",
+  "مين اكثر شخص كذاب ؟"
+];
+
+const INITIAL_PEOPLE = [
+  "اياد",
+  "حمده الاماراتيه",
+  "حمده العمانيه",
+  "اميره",
+  "سارة اكس كيل",
+  "نوره",
+  "اروى",
+  "نسمه",
+  "ندى",
+  "موف",
+  "زد اكس",
+  "ابو سعود",
+  "ورد",
+  "مريم",
+  "رافي",
+  "ريو",
+  "فارس",
+  "نايا",
+  "شخص اخر"
+];
+
+const KING_QUESTION_TEXT = "مين الملك/ه اللي البث ما يحلى الا بدونه ؟";
+const REQUIRED_PERSON_NAME = "نايا";
+const REQUIRED_PERSON_NOTE = "نايا غصب عنكم 😂😂😂";
+
+let people = INITIAL_PEOPLE.map((name) => ({ name, score: 0 }));
+let currentIndex = 0;
+let selectedPersonIndex = null;
+let wrongPersonIndex = null;
+let answeredCurrentQuestion = false;
+let totalVotes = 0;
+
+function isKingQuestion() {
+  return (QUESTIONS[currentIndex] || "").trim() === KING_QUESTION_TEXT;
+}
+
+function updateNextButtonState() {
+  document.getElementById("nextBtn").disabled = !answeredCurrentQuestion;
+}
+
+function showBanner(message, type) {
+  const banner = document.getElementById("pickedBanner");
+  banner.className = `picked-banner ${type}`;
+  banner.style.display = "block";
+  banner.textContent = message;
+}
+
+function hideBanner() {
+  const banner = document.getElementById("pickedBanner");
+  banner.style.display = "none";
+  banner.className = "picked-banner";
+  banner.textContent = "";
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentIndex] || "";
+  document.getElementById("qNumberTag").textContent = `سؤال #${currentIndex + 1}`;
+  document.getElementById("questionText").textContent = q;
+  document.getElementById("qCounterBadge").textContent = `السؤال: ${currentIndex + 1} / ${QUESTIONS.length}`;
+  document.getElementById("votesBadge").textContent = `مجموع الاختيارات: ${totalVotes}`;
+
+  selectedPersonIndex = null;
+  wrongPersonIndex = null;
+  answeredCurrentQuestion = false;
+  updateNextButtonState();
+  hideBanner();
+  renderPeople();
+}
+
+function renderPeople() {
+  const grid = document.getElementById("peopleGrid");
+  grid.innerHTML = "";
+
+  people.forEach((person, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    let cls = "person-btn";
+    if (selectedPersonIndex === idx) cls += " selected";
+    if (wrongPersonIndex === idx) cls += " wrong";
+    btn.className = cls;
+    btn.onclick = () => pickPerson(idx);
+
+    const nameEl = document.createElement("div");
+    nameEl.className = "person-name";
+    nameEl.textContent = person.name;
+
+    const scoreEl = document.createElement("div");
+    scoreEl.className = "person-score";
+    scoreEl.textContent = `${person.score} نقطة`;
+
+    btn.appendChild(nameEl);
+    btn.appendChild(scoreEl);
+    grid.appendChild(btn);
+  });
+
+  if (document.getElementById("summaryPanel").style.display === "flex") {
+    renderSummary();
+  }
+}
+
+function pickPerson(idx) {
+  const chosen = people[idx];
+
+  if (isKingQuestion()) {
+    if (chosen.name.trim() !== REQUIRED_PERSON_NAME) {
+      wrongPersonIndex = idx;
+      selectedPersonIndex = null;
+      answeredCurrentQuestion = false;
+      updateNextButtonState();
+      showBanner(`❌ خطأ! ما تقدر تختار ${chosen.name} على هذا السؤال`, "error");
+      renderPeople();
+      return;
+    }
+
+    wrongPersonIndex = null;
+    selectedPersonIndex = idx;
+    answeredCurrentQuestion = true;
+    updateNextButtonState();
+    chosen.score += 1;
+    totalVotes += 1;
+    document.getElementById("votesBadge").textContent = `مجموع الاختيارات: ${totalVotes}`;
+    showBanner(`✅ صح! ${REQUIRED_PERSON_NOTE} (مجموع نقاطها: ${chosen.score})`, "success");
+    renderPeople();
+    return;
+  }
+
+  wrongPersonIndex = null;
+  selectedPersonIndex = idx;
+  answeredCurrentQuestion = true;
+  updateNextButtonState();
+  chosen.score += 1;
+  totalVotes += 1;
+  document.getElementById("votesBadge").textContent = `مجموع الاختيارات: ${totalVotes}`;
+  showBanner(`تم اختيار: ${chosen.name} (مجموع نقاطه: ${chosen.score})`, "success");
+  renderPeople();
+}
+
+function nextQuestion() {
+  if (!answeredCurrentQuestion) {
+    showBanner("⚠️ لازم تختار إجابة أولاً قبل الانتقال للسؤال التالي", "error");
+    return;
+  }
+  currentIndex = (currentIndex + 1) % QUESTIONS.length;
+  renderQuestion();
+}
+
+function randomQuestion() {
+  if (QUESTIONS.length <= 1) return;
+  let nextIdx = currentIndex;
+  while (nextIdx === currentIndex) {
+    nextIdx = Math.floor(Math.random() * QUESTIONS.length);
+  }
+  currentIndex = nextIdx;
+  renderQuestion();
+}
+
+function resetScores() {
+  people.forEach((p) => (p.score = 0));
+  totalVotes = 0;
+  selectedPersonIndex = null;
+  wrongPersonIndex = null;
+  answeredCurrentQuestion = false;
+  updateNextButtonState();
+  hideBanner();
+  document.getElementById("votesBadge").textContent = "مجموع الاختيارات: 0";
+  renderPeople();
+}
+
+function toggleSummary() {
+  const panel = document.getElementById("summaryPanel");
+  const isOpen = panel.style.display === "flex";
+  panel.style.display = isOpen ? "none" : "flex";
+  if (!isOpen) renderSummary();
+}
+
+function renderSummary() {
+  const sorted = [...people].sort((a, b) => b.score - a.score);
+  const list = document.getElementById("topList");
+  list.innerHTML = "";
+
+  sorted.forEach((p, i) => {
+    const row = document.createElement("div");
+    row.className = "top-item";
+    row.innerHTML = `<span>${i + 1}. ${p.name}</span><span>${p.score} نقطة</span>`;
+    list.appendChild(row);
+  });
+}
+
+function addPerson() {
+  const inp = document.getElementById("newPersonInput");
+  const val = inp.value.trim();
+  if (!val) return;
+  people.push({ name: val, score: 0 });
+  inp.value = "";
+  renderPeople();
+}
+
+function addQuestion() {
+  const inp = document.getElementById("newQuestionInput");
+  const val = inp.value.trim();
+  if (!val) return;
+  QUESTIONS.push(val);
+  currentIndex = QUESTIONS.length - 1;
+  inp.value = "";
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
